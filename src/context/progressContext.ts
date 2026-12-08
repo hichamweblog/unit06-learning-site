@@ -6,7 +6,7 @@ export interface ProgressContextValue {
   warning: ProgressReadResult['warning'];
   updateProgress: (patch: Partial<Omit<UserProgressV1, 'schemaVersion' | 'updatedAt'>>) => void;
   markSectionComplete: (sectionId: string) => void;
-  recordQuizScore: (score: number) => void;
+  recordQuizScore: (slug: string, score: number) => void;
   markFlashcard: (cardId: string, state: 'mastered' | 'review') => void;
   resetProgress: () => void;
 }
