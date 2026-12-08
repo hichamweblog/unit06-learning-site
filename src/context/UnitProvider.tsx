@@ -9,5 +9,5 @@ export function UnitProvider({ children }: { children: ReactNode }) {
   const { slug } = useParams<{ slug: string }>();
   const unit = getUnit(slug);
   if (!unit) return <NotFoundPage />;
-  return <UnitContext.Provider value={unit}>{children}</UnitContext.Provider>;
+  return <UnitContext.Provider key={unit.slug} value={unit}>{children}</UnitContext.Provider>;
 }

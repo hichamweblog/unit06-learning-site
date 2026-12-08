@@ -11,11 +11,10 @@ for (const unit of units) {
     const path = `${publicDir}${image.src.replace(/^\//, '')}`;
     if (!existsSync(path)) issues.push(`${unit.slug}: صورة الخريطة غير موجودة (${image.src})`);
   }
-  const checks = unit.sections.flatMap((section) =>
-    section.blocks.filter((block) => block.type === 'check'),
-  );
-  if (checks.length !== unit.sections.length) {
-    issues.push(`${unit.slug}: عدد أسئلة الفهم (${checks.length}) لا يطابق عدد المحاور (${unit.sections.length})`);
+  for (const exercise of unit.review) {
+    if (exercise.correct.some((index) => index >= exercise.options.length)) {
+      issues.push(`${unit.slug}: خيار خارج النطاق (${exercise.id})`);
+    }
   }
 }
 

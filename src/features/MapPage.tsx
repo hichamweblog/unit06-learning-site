@@ -63,7 +63,7 @@ export function MapPage() {
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (viewMode !== 'visual') return;
+      if (effectiveView !== 'visual') return;
       if (e.key === 'Escape' && isFullscreen) {
         setIsFullscreen(false);
         setZoomLevel(1);
@@ -82,14 +82,14 @@ export function MapPage() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [viewMode, isFullscreen, handleNext, handlePrev]);
+  }, [effectiveView, isFullscreen, handleNext, handlePrev]);
 
   return (
     <div className="page-wrap inner-page map-page">
       <PageHeading
         eyebrow="الذاكرة البصرية والمفاهيمية"
         title="الخرائط الذهنية"
-        description="استحضر محاور الوحدة وروابطها عبر الخرائط المصوّرة مع إمكانية التمرير والتكبير والتحميل، أو تصفح الخريطة التفاعلية."
+        description={hasGallery ? "تصفّح الخرائط المصوّرة أو استحضر روابط الدرس عبر الخريطة التفاعلية." : "استحضر محاور الوحدة وروابطها عبر الخريطة التفاعلية."}
       />
 
       {hasGallery && (
@@ -281,7 +281,7 @@ export function MapPage() {
                 ))}
               </ul>
               <Link className="button button--navy" to={destinations[selectedBranch] ?? unitPath(unit.slug, 'learn')}>
-                {destinationLabels[selectedBranch] ?? 'انتقل إلى الدرس'} <span aria-hidden="true">←</span>
+                {activeBranch.sectionId ? destinationLabels[selectedBranch] : 'انتقل إلى الدرس'} <span aria-hidden="true">←</span>
               </Link>
             </section>
           )}

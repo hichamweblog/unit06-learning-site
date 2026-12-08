@@ -1,17 +1,17 @@
 import { Link } from 'react-router-dom';
-import { plannedUnits, publishedUnits } from '../data/units/registry';
+import { publishedUnits } from '../data/units/registry';
 import { site, unitPath } from '../lib/site';
 
 const steps = [
   {
     number: '01',
     title: 'افهم',
-    text: 'درس مرتّب في محاور قصيرة، كل محور ينتهي بسؤال فهم يثبّت الفكرة قبل الانتقال.',
+    text: 'درس مرتّب في محاور، مع ملخصات للحفظ وأسئلة للفهم والتطبيق.',
   },
   {
     number: '02',
     title: 'اربط',
-    text: 'خرائط ذهنية تفاعلية وصور عالية الدقة تُظهر بنية الوحدة كاملة في صفحة واحدة.',
+    text: 'خرائط ذهنية تفاعلية تُظهر بنية الوحدة، وخرائط مصوّرة حيث تتوفر.',
   },
   {
     number: '03',
@@ -63,7 +63,7 @@ export function PlatformHomePage() {
             <p className="eyebrow">المحتوى المتاح</p>
             <h2 id="units-title">الوحدات التعليمية</h2>
           </div>
-          <p>نبدأ بوحدة واحدة نُتقنها بدل عشر وحدات ناقصة، ثم نوسّع التغطية وحدة بعد وحدة.</p>
+          <p>اختر وحدتك من دروس العلوم الإسلامية وراجعها بالخرائط والبطاقات والتمارين.</p>
         </header>
 
         <div className="unit-grid">
@@ -92,16 +92,6 @@ export function PlatformHomePage() {
             </article>
           ))}
 
-          {plannedUnits.map((unit) => (
-            <article className="unit-card unit-card--planned" key={unit.title}>
-              <span className="unit-card__number" aria-hidden="true"><bdi>{String(unit.number).padStart(2, '0')}</bdi></span>
-              <div className="unit-card__body">
-                <p className="eyebrow">قيد الإعداد</p>
-                <h3>{unit.title}</h3>
-                <p className="unit-card__summary">{unit.description}</p>
-              </div>
-            </article>
-          ))}
         </div>
       </section>
 
