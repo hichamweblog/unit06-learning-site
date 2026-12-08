@@ -152,7 +152,7 @@ function BlockRenderer({ block, onAnswered }: { block: RawBlock; onAnswered: (id
         </div>
       );
     case 'paragraph':
-      return <p className="lead-paragraph">{block.text}</p>;
+      return <p className="lead-paragraph source-text">{block.text}</p>;
     case 'evidence':
       return (
         <div className="proof-grid">
@@ -170,7 +170,7 @@ function BlockRenderer({ block, onAnswered }: { block: RawBlock; onAnswered: (id
           <div>
             {block.eyebrow && <p className="eyebrow">{block.eyebrow}</p>}
             <h3>{block.title}</h3>
-            <p>{block.text}</p>
+            <p className="source-text">{block.text}</p>
           </div>
         </div>
       );
@@ -294,7 +294,7 @@ export function LearnPage() {
       <PageHeading
         eyebrow={unit.copy.learnEyebrow ?? 'المحاور'}
         title={unit.copy.learnTitle ?? 'تعلّم الدرس'}
-        description={unit.copy.learnDescription ?? 'اقرأ المحور، ثم اختبر فهمك بسؤال قصير.'}
+        description={unit.copy.learnDescription ?? 'اقرأ المحاور، ثم اختبر فهمك في قسم الأنشطة التطبيقية.'}
       />
       <div className="lesson-toolbar">
         <span className="lesson-toolbar__count">

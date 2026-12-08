@@ -1,3 +1,4 @@
+import { unitQuizScores } from '../lib/progressStorage';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeading } from '../components/PageHeading';
@@ -7,10 +8,10 @@ import { FlashcardsPage } from './FlashcardsPage';
 import { QuizPage } from './QuizPage';
 import { BacPage } from './BacPage';
 import { useProgress } from '../context/useProgress';
-import { sectionKey, useUnit } from '../context/useUnit';
+import { activityKey, sectionKey, useUnit } from '../context/useUnit';
 import type { RawActivity } from '../data/units/types';
 
-type ActivityTab = 'classify' | 'compare';
+type ActivityTab = 'classify' | 'compare' | 'review';
 
 type ClassifyItem = Extract<RawActivity, { kind: 'classify' }>;
 type DifferenceItem = Extract<RawActivity, { kind: 'difference' }>;
@@ -253,10 +254,38 @@ const hubTabs: HubTabItem[] = [
   { id: 'assessment', label: 'الامتحانات والتقويم', sublabel: 'الاختبار والبكالوريا', number: '03' },
 ];
 
+function SourceReview({ onComplete }: { onComplete: () => void }) {
+  const { review } = useUnit();
+  return (
+    <section className="content-block" aria-labelledby="source-review-title">
+      <h2 id="source-review-title">أسئلة الفهم والتطبيق</h2>
+      <p>حاول الإجابة أولاً، ثم افتح التصحيح للمراجعة الذاتية.</p>
+      <ol className="source-review-list">
+        {review.map((item) => (
+          <li key={item.id}>
+            {item.passage && <blockquote className="source-text">{item.passage}</blockquote>}
+            <p className="source-text">{item.prompt}</p>
+            {item.options.length > 0 && <ul>{item.options.map((option, index) => <li key={index}>{option}</li>)}</ul>}
+            {(item.answer || item.correct.length > 0) && (
+              <details>
+                <summary>أظهر التصحيح</summary>
+                {item.correct.length > 0 && <ul>{item.correct.map((index) => <li key={index}>{item.options[index]}</li>)}</ul>}
+                {item.answer && <p className="source-text">{item.answer}</p>}
+              </details>
+            )}
+          </li>
+        ))}
+      </ol>
+      <button className="button button--navy" type="button" onClick={onComplete}>أنهيت هذه المراجعة</button>
+    </section>
+  );
+}
+
 export function ActivitiesPage() {
   const unit = useUnit();
   const [searchParams, setSearchParams] = useSearchParams();
   const { progress, markSectionComplete } = useProgress();
+  const quizScores = unitQuizScores(progress, unit.slug);
 
   const rawTab = searchParams.get('tab');
   const rawSub = searchParams.get('sub');
@@ -281,16 +310,16 @@ export function ActivitiesPage() {
   }
 
   const [assessmentSubTab, setAssessmentSubTab] = useState<'quiz' | 'bac'>(initialAssessmentSub);
-  const [activeActivityTab, setActiveActivityTab] = useState<ActivityTab>('classify');
+  const [activeActivityTab, setActiveActivityTab] = useState<ActivityTab>(unit.activities.classify.length ? 'classify' : 'review');
 
   function setHubTab(tab: HubTab) {
     setSearchParams({ tab });
   }
 
   // Completion criteria
-  const isFlashcardsDone = progress.masteredFlashcardIds.length >= 6 || progress.completedSections.includes(sectionKey(unit, 'flashcards'));
+  const isFlashcardsDone = unit.flashcards.filter((card) => progress.masteredFlashcardIds.includes(card.cardId)).length >= 6 || progress.completedSections.includes(sectionKey(unit, 'flashcards'));
   const isInteractiveDone = progress.completedSections.includes(sectionKey(unit, 'activity-interactive'));
-  const isAssessmentDone = progress.latestQuizScore !== undefined || progress.completedSections.includes(sectionKey(unit, 'activity-bac-practice'));
+  const isAssessmentDone = quizScores.latest !== undefined || progress.completedSections.includes(activityKey(unit, 'bac-practice'));
 
   const completedHubCount = (isFlashcardsDone ? 1 : 0) + (isInteractiveDone ? 1 : 0) + (isAssessmentDone ? 1 : 0);
 
@@ -377,6 +406,7 @@ export function ActivitiesPage() {
         {/* Hub Tab 2: Merged Interactive Activities (التثبيت والتطبيق) */}
         {activeHubTab === 'interactive' && (
           <section className="interactive-hub-section" aria-label="محطة الأنشطة التطبيقية">
+            {Boolean(unit.activities.classify.length || unit.activities.difference.length) && (
             <div className="activity-tabs" role="tablist" aria-label="تمارين التطبيق">
               <button
                 id="activity-tab-classify"
@@ -405,12 +435,26 @@ export function ActivitiesPage() {
                 <span className="activity-tab__number"><bdi>02</bdi></span>
                 <span>الفروق والأحكام الشرعية</span>
               </button>
+              {unit.review.length > 0 && (
+                <button
+                  role="tab"
+                  aria-selected={activeActivityTab === 'review'}
+                  aria-controls="activity-panel"
+                  type="button"
+                  className={`activity-tab ${activeActivityTab === 'review' ? 'activity-tab--active' : ''}`}
+                  onClick={() => setActiveActivityTab('review')}
+                >
+                  <span>أسئلة الفهم والتطبيق</span>
+                </button>
+              )}
             </div>
+            )}
 
             <div id="activity-panel" className="activity-panel" role="tabpanel">
               {activeActivityTab === 'classify' && (
                 <FastClassifyActivity items={unit.activities.classify} key="fast-classify" onComplete={handleCompleteInteractive} />
               )}
+              {activeActivityTab === 'review' && <SourceReview onComplete={handleCompleteInteractive} />}
               {activeActivityTab === 'compare' && (
                 <ComparisonActivity items={unit.activities.difference} key="compare-diff" onComplete={handleCompleteInteractive} />
               )}
@@ -429,8 +473,8 @@ export function ActivitiesPage() {
                 aria-pressed={assessmentSubTab === 'quiz'}
               >
                 <span>اختبر نفسك ({unit.quiz.length} سؤالاً)</span>
-                {progress.latestQuizScore !== undefined && (
-                  <span className="assessment-switcher__badge"><bdi>{progress.latestQuizScore}%</bdi></span>
+                {quizScores.latest !== undefined && (
+                  <span className="assessment-switcher__badge"><bdi>{quizScores.latest}%</bdi></span>
                 )}
               </button>
 
@@ -441,7 +485,7 @@ export function ActivitiesPage() {
                 aria-pressed={assessmentSubTab === 'bac'}
               >
                 <span>تدريبات البكالوريا</span>
-                {progress.completedSections.includes(sectionKey(unit, 'activity-bac-practice')) && (
+                {progress.completedSections.includes(activityKey(unit, 'bac-practice')) && (
                   <span className="assessment-switcher__badge">✓ تم التدريب</span>
                 )}
               </button>

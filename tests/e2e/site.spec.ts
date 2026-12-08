@@ -17,16 +17,13 @@ test('الوحدة تُحمّل من مسارها وتعرض محطاتها ال
   await page.goto('/units/unit-06');
   await expect(page.getByRole('heading', { level: 1, name: 'منهج الإسلام في محاربة الانحراف والجريمة' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'المحطات التعليمية الثلاث' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /ابدأ التعلم/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /ابدأ التعلم/ }).first()).toBeVisible();
 });
 
-test('الدرس يعرض الكتل ويمنع تسجيل الإنجاز قبل الإجابة', async ({ page }) => {
+test('الدرس المستورد يعرض المحاور ويسجل الإنجاز', async ({ page }) => {
   await page.goto('/units/unit-06/learn');
-  await expect(page.getByRole('heading', { name: 'مفهوم الانحراف والجريمة' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'أنهيت مراجعة هذا المحور' })).toBeDisabled();
-  await page.getByRole('button', { name: /محظورات شرعية زجر الله عنها/ }).click();
-  await page.getByRole('button', { name: 'تحقّق من اختياري' }).click();
-  await expect(page.locator('.feedback')).toContainText('إجابة موفقة');
+  await expect(page.getByRole('heading', { name: /مفهوم الانحراف والجريمة/ })).toBeVisible();
+  await expect(page.getByText('مفهوم الجريمة', { exact: false }).last()).toBeVisible();
   await page.getByRole('button', { name: 'أنهيت مراجعة هذا المحور' }).click();
   await expect(page.getByRole('button', { name: /أُنجز هذا المحور/ })).toBeDisabled();
 });
@@ -34,12 +31,13 @@ test('الدرس يعرض الكتل ويمنع تسجيل الإنجاز قبل
 test('الخريطة التفاعلية تنقل إلى المحور الصحيح', async ({ page }) => {
   await page.goto('/units/unit-06/map');
   await page.getByRole('button', { name: 'الخريطة التفاعلية' }).click();
-  await page.getByRole('button', { name: /المنهج الوقائي/ }).first().click();
-  await expect(page.getByRole('heading', { name: 'المنهج الوقائي', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: /افتح محور.*مفهوم الانحراف/ }).click();
+  await expect(page).toHaveURL(/unit-06\/learn\?section=0$/);
+  await expect(page.getByRole('heading', { name: /مفهوم الانحراف والجريمة/ })).toBeVisible();
 });
 
 test('الأنشطة والاختبار والبطاقات وتدريبات البكالوريا تعمل', async ({ page }) => {
-  await page.goto('/units/unit-06/activities');
+  await page.goto('/units/unit-06/activities?tab=interactive');
   await expect(page.getByRole('heading', { level: 1, name: 'الأنشطة والتقويم' })).toBeVisible();
   await expect(page.getByText('الفرز والتمييز السريع')).toBeVisible();
 
@@ -53,7 +51,7 @@ test('الأنشطة والاختبار والبطاقات وتدريبات ال
 test('الروابط القديمة تُحوّل إلى مسارات الوحدة', async ({ page }) => {
   await page.goto('/learn?section=2');
   await expect(page).toHaveURL(/\/units\/unit-06\/learn\?section=2$/);
-  await expect(page.getByRole('heading', { name: 'المنهج العلاجي والعقوبات' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /أنواع العقوبات في الإسلام/ })).toBeVisible();
 
   await page.goto('/quiz');
   await expect(page).toHaveURL(/\/units\/unit-06\/activities\?tab=quiz$/);
@@ -77,4 +75,14 @@ test('وسوم الصفحة تتغيّر مع التنقّل', async ({ page }) 
   const canonical = page.locator('link[rel="canonical"]');
   await expect(canonical).toHaveAttribute('href', /\/units\/unit-06\/learn$/);
   await expect(page.locator('script[type="application/ld+json"]').first()).toBeAttached();
+});
+
+test('الوحدة الأولى تعرض المراجعة الذاتية والخريطة النصية', async ({ page }) => {
+  await page.goto('/units/unit-01/activities?tab=interactive');
+  await expect(page.getByRole('heading', { name: 'أسئلة الفهم والتطبيق' })).toBeVisible();
+  const correction = page.locator('.source-review-list details').first();
+  await correction.locator('summary').click();
+  await expect(correction).toHaveAttribute('open', '');
+  await page.goto('/units/unit-01/map');
+  await expect(page.getByRole('button', { name: /من آثار العقيدة الإسلامية/ })).toBeVisible();
 });

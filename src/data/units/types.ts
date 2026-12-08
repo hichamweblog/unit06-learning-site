@@ -27,7 +27,7 @@ export const blockSchema = z.discriminatedUnion('type', [
       )
       .min(1),
   }),
-  z.object({ type: z.literal('paragraph'), text: arabicText }),
+  z.object({ type: z.literal('paragraph'), text: plainText }),
   z.object({
     type: z.literal('evidence'),
     items: z
@@ -53,8 +53,8 @@ export const blockSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('table'),
     caption: arabicText,
-    headers: z.array(arabicText).min(2),
-    rows: z.array(z.array(arabicText).min(2)).min(1),
+    headers: z.array(plainText).min(2),
+    rows: z.array(z.array(plainText).min(2)).min(1),
   }),
   z.object({
     type: z.literal('group'),
@@ -63,8 +63,8 @@ export const blockSchema = z.discriminatedUnion('type', [
     intro: arabicText.optional(),
     table: z.object({
       caption: arabicText,
-      headers: z.array(arabicText).min(2),
-      rows: z.array(z.array(arabicText).min(2)).min(1),
+      headers: z.array(plainText).min(2),
+      rows: z.array(z.array(plainText).min(2)).min(1),
     }),
   }),
   z.object({
@@ -88,8 +88,8 @@ export const sectionSchema = z.object({
 export const quizItemSchema = z.object({
   id: z.union([z.string().trim().min(1), z.number().int()]),
   question: arabicText,
-  options: z.array(arabicText).min(2),
-  correctAnswer: arabicText,
+  options: z.array(plainText).min(2),
+  correctAnswer: plainText,
   hint: arabicText,
   explanation: arabicText,
   level: plainText.optional(),
@@ -118,8 +118,8 @@ export const activitySchema = z.discriminatedUnion('kind', [
     table: z
       .object({
         caption: arabicText,
-        headers: z.array(arabicText).min(2),
-        rows: z.array(z.array(arabicText).min(2)).min(1),
+        headers: z.array(plainText).min(2),
+        rows: z.array(z.array(plainText).min(2)).min(1),
       })
       .optional(),
     answer: arabicText,
@@ -150,6 +150,7 @@ export const unitSchema = z.object({
     .trim()
     .regex(/^[a-z0-9-]+$/, 'المعرّف اللاتيني يجب أن يتكون من حروف صغيرة وأرقام وشرطات'),
   number: z.number().int().positive(),
+  officialNumbers: z.array(z.number().int().positive()).default([]),
   title: arabicText,
   shortTitle: arabicText.optional(),
   subject: arabicText,
@@ -199,6 +200,14 @@ export const unitSchema = z.object({
     difference: z.array(activitySchema).default([]),
   }),
   practice: z.array(practiceSchema).default([]),
+  review: z.array(z.object({
+    id: plainText,
+    prompt: plainText,
+    answer: z.string(),
+    passage: z.string(),
+    options: z.array(plainText),
+    correct: z.array(z.number().int().nonnegative()),
+  })).default([]),
   bacArchive: z.array(bacArchiveSchema).default([]),
   /** عبارات تظهر في أزرار الانتقال بين المحاور */
   copy: z

@@ -6838,3 +6838,19 @@ code {
     padding: 22px;
   }
 }
+
+.source-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.source-review-list > li + li {
+  margin-block-start: 1.25rem;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid currentColor;
+}
+
+.source-review-list summary {
+  cursor: pointer;
+  font-weight: 600;
+}

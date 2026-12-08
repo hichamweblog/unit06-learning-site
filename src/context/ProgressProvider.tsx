@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
-import { clearProgress, defaultProgress, readProgress, writeProgress, type ProgressReadResult, type UserProgressV1 } from '../lib/progressStorage';
+import { clearProgress, defaultProgress, readProgress, unitQuizScores, writeProgress, type ProgressReadResult, type UserProgressV1 } from '../lib/progressStorage';
 import { ProgressContext } from './progressContext';
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
@@ -31,9 +31,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     if (!current.includes(sectionId)) updateProgress({ completedSections: [...current, sectionId] });
   }, [updateProgress]);
 
-  const recordQuizScore = useCallback((score: number) => {
-    const previousBest = snapshotRef.current.progress.bestQuizScore ?? 0;
-    updateProgress({ latestQuizScore: score, bestQuizScore: Math.max(previousBest, score) });
+  const recordQuizScore = useCallback((slug: string, score: number) => {
+    const current = snapshotRef.current.progress;
+    const previousBest = unitQuizScores(current, slug).best ?? 0;
+    updateProgress({ quizByUnit: { ...current.quizByUnit, [slug]: { latest: score, best: Math.max(previousBest, score) } } });
   }, [updateProgress]);
 
   const markFlashcard = useCallback((cardId: string, state: 'mastered' | 'review') => {

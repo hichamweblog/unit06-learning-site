@@ -7,16 +7,20 @@ import { getMetaForPath, indexablePaths } from '../../src/lib/seo';
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 describe('مخطط الوحدة العامة', () => {
-  it('يحمّل الوحدة 06 من السجل بصيغة موحّدة', () => {
-    const unit = units.find((item) => item.slug === 'unit-06');
-    expect(unit).toBeDefined();
-    expect(unit?.sections.map((section) => section.id)).toEqual(['concepts', 'prevention', 'penalties', 'wisdom']);
-    expect(unit?.quiz).toHaveLength(20);
-    expect(unit?.flashcards).toHaveLength(20);
-    expect(unit?.practice).toHaveLength(13);
-    expect(unit?.activities.classify).toHaveLength(12);
-    expect(unit?.activities.difference).toHaveLength(6);
-    expect(unit?.mindMap.branches).toHaveLength(6);
+  it('publishes the 18 indexed source units with usable lesson and assessment content', () => {
+    expect(units.map((unit) => unit.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19]);
+    for (const unit of units) {
+      expect(unit.sections.length).toBeGreaterThan(0);
+      expect(unit.quiz.length).toBeGreaterThan(0);
+      expect(unit.flashcards.length).toBeGreaterThan(0);
+      expect(unit.practice.length).toBeGreaterThan(0);
+      expect(unit.review.some((item) => item.answer || item.correct.length)).toBe(true);
+      expect(unit.mindMap.branches.length).toBeGreaterThan(0);
+    }
+    const unit06 = units.find((unit) => unit.slug === 'unit-06');
+    expect(unit06?.flashcards).toHaveLength(74);
+    expect(unit06?.practice).toHaveLength(13);
+    expect(unit06?.gallery).toHaveLength(rawUnit06.gallery.length);
   });
 
   it('يضمن أن كل إجابة صحيحة تطابق خيارًا واحدًا بالضبط', () => {

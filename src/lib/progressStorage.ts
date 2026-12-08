@@ -2,18 +2,28 @@ import { z } from 'zod';
 
 export const PROGRESS_STORAGE_KEY = 'unit06-learning-progress-v1';
 
+const quizScore = z.number().finite().min(0).max(100);
+
 export const progressSchema = z.object({
   schemaVersion: z.literal(1),
   completedSections: z.array(z.string().min(1)),
   lastRoute: z.string().max(200).optional(),
   bestQuizScore: z.number().finite().min(0).max(100).optional(),
   latestQuizScore: z.number().finite().min(0).max(100).optional(),
+  quizByUnit: z.record(z.string(), z.object({ latest: quizScore, best: quizScore })).optional(),
   masteredFlashcardIds: z.array(z.string().min(1)),
   reviewFlashcardIds: z.array(z.string().min(1)),
   updatedAt: z.string().min(1),
 });
 
 export type UserProgressV1 = z.infer<typeof progressSchema>;
+
+export function unitQuizScores(progress: UserProgressV1, slug: string) {
+  return progress.quizByUnit?.[slug] ?? (slug === 'unit-06' ? {
+    latest: progress.latestQuizScore,
+    best: progress.bestQuizScore,
+  } : {});
+}
 
 export interface StorageLike {
   getItem(key: string): string | null;

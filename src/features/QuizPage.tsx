@@ -203,7 +203,7 @@ export function QuizPage({ embedded }: { embedded?: boolean } = {}) {
 
   function finish() {
     const result = calculateQuizScore(questions, answers);
-    recordQuizScore(result.percent);
+    recordQuizScore(unit.slug, result.percent);
     track('quiz_finished', { unit: unit.slug, mode: mode ?? 'practice', percent: result.percent });
     setFinished(true); setFinishDialog(false);
     const motionOk = !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;

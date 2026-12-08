@@ -35,10 +35,11 @@ export function BacPage({ embedded }: { embedded?: boolean } = {}) {
   const [filter, setFilter] = useState<'all' | 'mastered' | 'review' | 'pending'>('all');
 
   const totalQuestions = practice.length;
-  const evaluatedCount = Object.keys(evaluations).length;
-  const masteredCount = Object.values(evaluations).filter((s) => s === 'mastered').length;
-  const partialCount = Object.values(evaluations).filter((s) => s === 'partial').length;
-  const reviewCount = Object.values(evaluations).filter((s) => s === 'review').length;
+  const currentEvaluations = practice.map(({ id }) => evaluations[id]).filter(Boolean);
+  const evaluatedCount = currentEvaluations.length;
+  const masteredCount = currentEvaluations.filter((s) => s === 'mastered').length;
+  const partialCount = currentEvaluations.filter((s) => s === 'partial').length;
+  const reviewCount = currentEvaluations.filter((s) => s === 'review').length;
 
   useEffect(() => {
     try {
@@ -205,11 +206,12 @@ export function BacPage({ embedded }: { embedded?: boolean } = {}) {
                   {question.passage && (
                     <blockquote className="practice-passage">
                       <span className="practice-passage__tag">النص الشرعي</span>
-                      <p>{question.passage}</p>
+                      <p className="source-text">{question.passage}</p>
                     </blockquote>
                   )}
 
-                  <p className="practice-prompt">{question.prompt}</p>
+                  <p className="eyebrow">{question.topic}</p>
+                  <p className="practice-prompt source-text">{question.prompt}</p>
 
                   {/* Student Scratchpad / Draft Area */}
                   <div className="practice-scratchpad">
@@ -245,7 +247,7 @@ export function BacPage({ embedded }: { embedded?: boolean } = {}) {
                       <h4 className="practice-model-answer__title">عناصر الإجابة النموذجية:</h4>
                       <ol className="practice-model-answer__list">
                         {question.modelAnswer.map((point) => (
-                          <li key={point}>
+                          <li className="source-text" key={point}>
                             <span>{point}</span>
                           </li>
                         ))}
